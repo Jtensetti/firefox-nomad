@@ -2,7 +2,7 @@
 
 **Status: documentation only. No Firefox networking or rendering code has been modified for Nomad yet.**
 
-The shared v0.1 browser-core contract now exists in `Jtensetti/Nomad-browser` at release-candidate commit `7f4e82c95e7c3457b23b168e00e7d2c5f104464e`. It provides:
+The shared v0.1 browser-core contract now exists in `Jtensetti/Nomad-browser` at release-candidate commit `705a3c0b11e2cfc3b7e18e89effd3d4958948176`. It provides:
 
 - an immutable cache that accepts only exactly verified Nomad objects;
 - a canonical signed bundle mapping renderer paths and MIME types to object hashes;
