@@ -1,35 +1,28 @@
-# Nomad integration contract for Firefox
+# Nomad integration notes for Firefox
 
-This repository is the Firefox-specific adapter layer for the Nomad research architecture.
+**Status: documentation only. No Firefox networking or rendering code has been modified for Nomad yet.**
 
-## Hard boundary
+This fork is reserved for Firefox-specific integration work once the shared Nomad client and testnet have transport behavior worth integrating.
 
-Privacy-critical policy must live outside Gecko in the shared Nomad modules, primarily:
+## Responsibility boundary
 
-- `Nomad-browser`
-- `nomad-selection-firewall`
-- `nomad-local-reconstruction`
-- `nomad-semantic-basins`
-- `nomad-constant-rate-fabric`
+Privacy-sensitive policy should stay in the shared Nomad components rather than being reimplemented inside Gecko. The Firefox-specific layer should eventually do two things only:
 
-Firefox-specific code should translate browser events into the shared core and present verified reconstructed resources back to Gecko. It must not implement a second independent selection or traffic-shaping policy.
+1. translate browser navigation/resource events into the shared Nomad client API;
+2. deliver already reconstructed and verified resources back to Gecko.
 
-## Integration goals
+The shared components currently include `Nomad-browser`, `nomad-selection-firewall`, `nomad-local-reconstruction`, `nomad-semantic-basins` and `nomad-constant-rate-fabric`.
 
-1. Create a Nomad network backend that can replace ordinary fetch/navigation for a Nomad browsing context.
-2. Prevent direct TCP/UDP/DNS/WebRTC escape paths from that context.
-3. Feed only already-reconstructed and cryptographically verified objects into the rendering engine.
-4. Preserve the Selection Firewall invariant: local search, reading and reconstruction state must not change externally observable emission planning.
-5. Isolate storage, service workers, caches, telemetry, crash reporting and extensions so they cannot create identity/content linkage.
+## Work that must be demonstrated before this fork is useful
 
-## Initial patch order
+- identify the correct Necko interception boundary for top-level and subresource requests;
+- build a deterministic no-network backend first;
+- establish tests showing that a Nomad browsing context cannot fall through to ordinary DNS/TCP/UDP/WebRTC paths;
+- audit speculative loading, service workers, caches, telemetry, crash reporting and extensions for side-channel network activity;
+- only then bridge Firefox to the shared Nomad client/testnet.
 
-1. Identify Necko interception point for top-level and subresource requests.
-2. Build a no-network test backend returning deterministic local resources.
-3. Add a bridge to the shared Nomad browser core.
-4. Add tests proving Nomad contexts cannot perform ordinary DNS/TCP/WebRTC requests.
-5. Only then connect the bridge to the Nomad testnet.
+The phrase “cannot fall through” is a future test requirement, not a property implemented by this commit.
 
 ## Security status
 
-No claim of production anonymity is made by this repository. Browser integration must be treated as part of the protocol security boundary and independently reviewed before deployment.
+This fork currently adds no anonymity property. Browser integration is part of the security boundary and requires its own tests and review before any deployment claim.
