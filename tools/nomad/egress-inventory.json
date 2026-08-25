@@ -1,0 +1,192 @@
+{
+  "engine": "gecko",
+  "note": "Every network-capable surface a Nomad browsing context must be unable to reach, anchored to real paths in this checkout. Each entry names the path, why it is an egress surface, and what the Nomad integration owes it. Verified by tools/nomad/verify-egress-inventory.py.",
+  "surfaces": [
+    {
+      "id": "GK-01",
+      "path": "netwerk/base/nsIChannel.idl",
+      "surface": "the channel interface every load goes through",
+      "owed": "a Nomad context must obtain channels only from a handler that resolves locally; nothing may construct a network channel in that context"
+    },
+    {
+      "id": "GK-02",
+      "path": "netwerk/base/nsIProtocolHandler.idl",
+      "surface": "protocol handler registration, the interception boundary the fork's notes ask to identify",
+      "owed": "this is the boundary. A nomad:// handler must be registered here and must be the only handler reachable from a Nomad context"
+    },
+    {
+      "id": "GK-03",
+      "path": "netwerk/base/nsIIOService.idl",
+      "surface": "newChannel/newURI, the general entry point to any protocol",
+      "owed": "a Nomad context must not be able to reach newChannel for a network scheme"
+    },
+    {
+      "id": "GK-04",
+      "path": "netwerk/protocol/http/nsHttpChannel.cpp",
+      "surface": "HTTP/HTTPS",
+      "owed": "unreachable from a Nomad context"
+    },
+    {
+      "id": "GK-05",
+      "path": "netwerk/dns/nsIDNSService.idl",
+      "surface": "DNS resolution",
+      "owed": "unreachable; F-08 asks for a capture showing zero browser-originated DNS"
+    },
+    {
+      "id": "GK-06",
+      "path": "netwerk/dns/TRRService.cpp",
+      "surface": "DNS over HTTPS, which is DNS that does not look like DNS on the wire",
+      "owed": "unreachable, and specifically named because a DNS capture alone would not see it"
+    },
+    {
+      "id": "GK-07",
+      "path": "netwerk/base/nsISocketTransportService.idl",
+      "surface": "raw sockets",
+      "owed": "unreachable"
+    },
+    {
+      "id": "GK-08",
+      "path": "netwerk/base/nsISpeculativeConnect.idl",
+      "surface": "speculative connection, which opens a socket before any user action",
+      "owed": "unreachable. This is the surface most likely to leak first, because it fires on hover and on parse rather than on navigation"
+    },
+    {
+      "id": "GK-09",
+      "path": "dom/html/HTMLDNSPrefetch.cpp",
+      "surface": "DNS prefetch triggered by parsing a document",
+      "owed": "unreachable. A verified local document that contained a link would otherwise cause a lookup"
+    },
+    {
+      "id": "GK-10",
+      "path": "dom/base/PrefetchCandidates.cpp",
+      "surface": "speculative prefetch of subresources",
+      "owed": "unreachable"
+    },
+    {
+      "id": "GK-11",
+      "path": "netwerk/protocol/websocket/WebSocketChannel.cpp",
+      "surface": "WebSockets",
+      "owed": "unreachable"
+    },
+    {
+      "id": "GK-12",
+      "path": "dom/media/webrtc/transport/nricectx.cpp",
+      "surface": "WebRTC ICE, which reaches the network without any HTTP channel",
+      "owed": "unreachable. WebRTC is the classic bypass of a URL-level policy"
+    },
+    {
+      "id": "GK-13",
+      "path": "dom/fetch/FetchDriver.cpp",
+      "surface": "fetch()",
+      "owed": "unreachable from script in a Nomad context"
+    },
+    {
+      "id": "GK-14",
+      "path": "dom/xhr/XMLHttpRequestMainThread.cpp",
+      "surface": "XMLHttpRequest",
+      "owed": "unreachable from script in a Nomad context"
+    },
+    {
+      "id": "GK-15",
+      "path": "dom/serviceworkers/ServiceWorkerUpdateJob.cpp",
+      "surface": "service worker registration and update, which fetches on its own schedule",
+      "owed": "unreachable, and a registered worker must not survive into a Nomad context"
+    },
+    {
+      "id": "GK-16",
+      "path": "toolkit/components/url-classifier/moz.build",
+      "surface": "Safe Browsing list updates and lookups",
+      "owed": "disabled in the release configuration; a lookup is a query about what the user is loading"
+    },
+    {
+      "id": "GK-17",
+      "path": "security/manager/ssl/nsNSSCallbacks.cpp",
+      "surface": "OCSP and certificate revocation fetching",
+      "owed": "unreachable. A revocation fetch reveals which certificate, and therefore which site"
+    },
+    {
+      "id": "GK-18",
+      "path": "toolkit/components/telemetry/moz.build",
+      "surface": "legacy telemetry upload",
+      "owed": "disabled at build configuration, not merely by preference"
+    },
+    {
+      "id": "GK-19",
+      "path": "toolkit/components/glean/moz.build",
+      "surface": "Glean telemetry upload",
+      "owed": "disabled at build configuration"
+    },
+    {
+      "id": "GK-20",
+      "path": "toolkit/crashreporter/moz.build",
+      "surface": "crash report submission",
+      "owed": "submission disabled. See Nomad-browser docs/DATA_RETENTION.md: a crash report's stack words can carry object fragments"
+    },
+    {
+      "id": "GK-21",
+      "path": "toolkit/mozapps/update/moz.build",
+      "surface": "the application updater",
+      "owed": "disabled. Nomad-browser/update verifies a release the user already has and fetches nothing; an in-browser updater would reintroduce a network client"
+    },
+    {
+      "id": "GK-22",
+      "path": "toolkit/components/captivedetect/moz.build",
+      "surface": "captive portal detection, which probes a well-known URL on a timer",
+      "owed": "disabled. It fires without any user action and is easy to forget"
+    },
+    {
+      "id": "GK-23",
+      "path": "services/settings/moz.build",
+      "surface": "Remote Settings, which polls for configuration",
+      "owed": "disabled"
+    },
+    {
+      "id": "GK-24",
+      "path": "toolkit/components/normandy/moz.build",
+      "surface": "Normandy recipe fetching",
+      "owed": "disabled"
+    },
+    {
+      "id": "GK-25",
+      "path": "toolkit/components/nimbus/moz.build",
+      "surface": "Nimbus experiment enrolment",
+      "owed": "disabled"
+    },
+    {
+      "id": "GK-26",
+      "path": "services/sync/moz.build",
+      "surface": "account sync",
+      "owed": "disabled"
+    },
+    {
+      "id": "GK-27",
+      "path": "toolkit/components/search/moz.build",
+      "surface": "search suggestions and engine configuration fetching",
+      "owed": "disabled. A suggestion request is the user's keystrokes"
+    },
+    {
+      "id": "GK-28",
+      "path": "browser/components/newtab/moz.build",
+      "surface": "new tab page content and sponsored tiles",
+      "owed": "disabled"
+    },
+    {
+      "id": "GK-29",
+      "path": "toolkit/components/places/moz.build",
+      "surface": "favicon fetching for history and bookmarks",
+      "owed": "unreachable. A favicon fetch is a per-site request made outside any page load"
+    },
+    {
+      "id": "GK-30",
+      "path": "netwerk/protocol/res/nsIResProtocolHandler.idl",
+      "surface": "resource:// -- not egress, listed because it is one of the few schemes a Nomad context legitimately keeps",
+      "owed": "kept, and must not be able to redirect to a network scheme"
+    },
+    {
+      "id": "GK-31",
+      "path": "netwerk/protocol/about/nsIAboutModule.idl",
+      "surface": "about: pages, several of which load remote content",
+      "owed": "kept, with the individual modules that fetch removed or made local"
+    }
+  ]
+}
